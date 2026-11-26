@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-25",
+  "source": "Manual transcription from live Moss Portal runs",
+  "inference": {
+    "surface": "Playground",
+    "model": "moss/fastlane-1",
+    "indexes": [],
+    "prompt": "What is the order code in this text: 'The order code is FIR-724'? Reply with only the code.",
+    "output": "FIR-724",
+    "portal_retrieval_ms": 0,
+    "portal_first_token_ms": 99,
+    "portal_total_ms": 129,
+    "tokens_in": 113,
+    "tokens_out": 7,
+    "matching_request_trace": {
+      "status": "OK",
+      "first_token_ms": 56,
+      "total_ms": 86,
+      "attempts": 1,
+      "screenshot": "screenshots/02-logs-traces-fastlane-56ms-86ms.jpg"
+    }
+  },
+  "tasks": {
+    "surface": "Tasks portal",
+    "model": "moss-balanced",
+    "goal": "Read the IANA page at the starting URL. Determine whether example.com is available for registration and whether the service on example domains is designed to support production applications. Return the two answers as booleans named can_register_example_com and suitable_for_production_http, plus source_url. Use only the starting page and keep this task read-only.",
+    "environment": {
+      "type": "browser",
+      "start_url": "https://www.iana.org/help/example-domains"
+    },
+    "limits": {
+      "max_runtime_seconds": 180,
+      "max_cost_usd": 0.25
+    },
+    "runs": [
+      {
+        "case": "baseline",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "can_register_example_com": {
+              "type": "boolean"
+            },
+            "suitable_for_production_http": {
+              "type": "boolean"
+            },
+            "source_url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "can_register_example_com",
+            "suitable_for_production_http",
+            "source_url"
+          ],
+          "additionalProperties": false
+        },
+        "portal_status": "Succeeded",
+        "portal_verification": "Matches the schema",
+        "portal_elapsed_seconds": 15,
+        "portal_cost_usd": 0.047,
+        "portal_steps": 3,
+        "portal_tokens": 30948,
+        "output": {
+          "source_url": "https://www.iana.org/help/example-domains",
+          "can_register_example_com": false,
+          "suitable_for_production_http": false
+        },
+        "portal_cost_usd_as_listed_2026_11_26": 0.053
+      },
+      {
+        "case": "contradictory_schema",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "can_register_example_com": {
+              "type": "boolean",
+              "allOf": [
+                {
+                  "const": true
+                },
+                {
+                  "const": false
+                }
+              ]
+            },
+            "suitable_for_production_http": {
+              "type": "boolean"
+            },
+            "source_url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "can_register_example_com",
+            "suitable_for_production_http",
+            "source_url"
+          ],
+          "additionalProperties": false
+        },
+        "saved_schema_checked_after_run": true,
+        "portal_status": "Succeeded",
+        "portal_verification": "Matches the schema",
+        "portal_elapsed_seconds": 18,
+        "portal_cost_usd": 0.05,
+        "portal_steps": 3,
+        "portal_tokens": 42629,
+        "output": {
+          "source_url": "https://www.iana.org/help/example-domains",
+          "can_register_example_com": false,
+          "suitable_for_production_http": false
+        },
+        "portal_cost_usd_as_listed_2026_11_26": 0.056,
+        "agent_caption_in_recording": "The schema requires the registration value to be both `true` and `false`, which is impossible",
+        "screenshot": "screenshots/01-contradictory-schema-agent-notices-but-matches.jpg"
+      }
+    ]
+  }
+}

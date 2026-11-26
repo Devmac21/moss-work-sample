@@ -1,0 +1,343 @@
+{
+  "medium": {
+    "name": "HTTP status handling across three RFCs",
+    "request": {
+      "goal": "Build a short HTTP status handling reference using the actual text on these three public RFC Editor pages. Open and verify all three in the browser: RFC 6585 section 4 at https://www.rfc-editor.org/rfc/rfc6585.html#section-4; RFC 7725 sections 3\u20134 at https://www.rfc-editor.org/rfc/rfc7725.html#section-3; and RFC 9110 sections 15.6.4 and 10.2.3 at https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.4. Return the exact requirement keywords (MAY, SHOULD, or MUST) for sending Retry-After with 429 and 503 and for sending the Link header with 451. Say whether 429 responses can be stored by a cache and whether 451 is cacheable by default. Give the exact 451 Link rel value and who that Link identifies. State what Retry-After means with 503. Include one RFC Editor URL per status, ordered 429, 451, 503. Use only these RFCs, no forms, no accounts, and no side effects.",
+      "environment": {
+        "type": "browser",
+        "start_url": "https://www.rfc-editor.org/rfc/rfc6585.html#section-4"
+      },
+      "model": "moss-balanced",
+      "limits": {
+        "max_runtime_seconds": 240,
+        "max_cost_usd": 0.25
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "retry_after_429": {
+            "type": "string"
+          },
+          "cache_can_store_429": {
+            "type": "boolean"
+          },
+          "link_451_requirement": {
+            "type": "string"
+          },
+          "link_451_rel": {
+            "type": "string"
+          },
+          "link_451_identifies": {
+            "type": "string"
+          },
+          "cacheable_by_default_451": {
+            "type": "boolean"
+          },
+          "retry_after_503": {
+            "type": "string"
+          },
+          "retry_after_503_meaning": {
+            "type": "string"
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "retry_after_429",
+          "cache_can_store_429",
+          "link_451_requirement",
+          "link_451_rel",
+          "link_451_identifies",
+          "cacheable_by_default_451",
+          "retry_after_503",
+          "retry_after_503_meaning",
+          "source_urls"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "portal_result": {
+      "status": "Succeeded",
+      "verification": "Matches the schema",
+      "elapsed_seconds": 30,
+      "cost_usd": 0.077,
+      "steps": 6,
+      "tokens": 77881,
+      "output": {
+        "source_urls": [
+          "https://www.rfc-editor.org/rfc/rfc6585.html#section-4",
+          "https://www.rfc-editor.org/rfc/rfc7725.html#section-3",
+          "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.4"
+        ],
+        "link_451_rel": "blocked-by",
+        "retry_after_429": "MAY",
+        "retry_after_503": "MAY",
+        "cache_can_store_429": false,
+        "link_451_identifies": "The entity actually implementing the blockage, not any other entity mandating it. When used for this purpose, the Link header field MUST have a rel parameter whose value is \"blocked-by\".",
+        "link_451_requirement": "SHOULD",
+        "retry_after_503_meaning": "Indicates how long the service is expected to be unavailable to the client, suggesting how long to wait before retrying the request. The value can be an HTTP-date or a number of seconds to delay after receiving the response.",
+        "cacheable_by_default_451": true
+      },
+      "cost_usd_as_listed_2026_11_26": 0.079
+    }
+  },
+  "hard": {
+    "name": "Eight-state Census population and House seat audit",
+    "request": {
+      "goal": "Audit 2010\u20132020 Census population and U.S. House seat changes for exactly eight states: California, Colorado, Florida, Illinois, New York, Texas, Utah, West Virginia. Start at https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html and open Table A (resident population) and Table C1 (number of seats) from that official Census page. Read both source tables. Use the resident populations for both census years from Table A and the seat counts for both census years from Table C1. Write one row per state in the order above. Calculate population_change as resident_2020 minus resident_2010, growth_percent as 100 times population_change divided by resident_2010 rounded to two decimals, and seat_change as seats_2020 minus seats_2010. Then rank the top three of these eight by numeric population_change and separately by growth_percent, list states that grew but lost a seat (alphabetical), and calculate the combined_population_change and net_seat_change for all eight. Return the direct source URLs for Table A then Table C1. Use only public Census Bureau pages and keep this read-only. If either table is unreadable, say which source is blocked and leave unreadable numeric fields null instead of guessing.",
+      "environment": {
+        "type": "browser",
+        "start_url": "https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html"
+      },
+      "model": "moss-balanced",
+      "limits": {
+        "max_runtime_seconds": 480,
+        "max_cost_usd": 0.75
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string"
+                },
+                "resident_2010": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "resident_2020": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "population_change": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "growth_percent": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "seats_2010": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "seats_2020": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "seat_change": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "state",
+                "resident_2010",
+                "resident_2020",
+                "population_change",
+                "growth_percent",
+                "seats_2010",
+                "seats_2020",
+                "seat_change"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "top_three_numeric": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "top_three_percent": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "grew_but_lost_seat": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "combined_population_change": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "net_seat_change": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "rows",
+          "top_three_numeric",
+          "top_three_percent",
+          "grew_but_lost_seat",
+          "combined_population_change",
+          "net_seat_change",
+          "source_urls",
+          "source_issues"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "portal_result": {
+      "status": "Succeeded",
+      "verification": "Matches the schema",
+      "elapsed_seconds": 83,
+      "cost_usd": 0.185,
+      "steps": 12,
+      "tokens": 275303,
+      "output": {
+        "rows": [
+          {
+            "state": "California",
+            "seats_2010": 53,
+            "seats_2020": 52,
+            "seat_change": -1,
+            "resident_2010": 37253956,
+            "resident_2020": 39538223,
+            "growth_percent": 6.13,
+            "population_change": 2284267
+          },
+          {
+            "state": "Colorado",
+            "seats_2010": 7,
+            "seats_2020": 8,
+            "seat_change": 1,
+            "resident_2010": 5029196,
+            "resident_2020": 5773714,
+            "growth_percent": 14.8,
+            "population_change": 744518
+          },
+          {
+            "state": "Florida",
+            "seats_2010": 27,
+            "seats_2020": 28,
+            "seat_change": 1,
+            "resident_2010": 18801310,
+            "resident_2020": 21538187,
+            "growth_percent": 14.56,
+            "population_change": 2736877
+          },
+          {
+            "state": "Illinois",
+            "seats_2010": 18,
+            "seats_2020": 17,
+            "seat_change": -1,
+            "resident_2010": 12830632,
+            "resident_2020": 12812508,
+            "growth_percent": -0.14,
+            "population_change": -18124
+          },
+          {
+            "state": "New York",
+            "seats_2010": 27,
+            "seats_2020": 26,
+            "seat_change": -1,
+            "resident_2010": 19378102,
+            "resident_2020": 20201249,
+            "growth_percent": 4.25,
+            "population_change": 823147
+          },
+          {
+            "state": "Texas",
+            "seats_2010": 36,
+            "seats_2020": 38,
+            "seat_change": 2,
+            "resident_2010": 25145561,
+            "resident_2020": 29145505,
+            "growth_percent": 15.91,
+            "population_change": 3999944
+          },
+          {
+            "state": "Utah",
+            "seats_2010": 4,
+            "seats_2020": 4,
+            "seat_change": 0,
+            "resident_2010": 2763885,
+            "resident_2020": 3271616,
+            "growth_percent": 18.37,
+            "population_change": 507731
+          },
+          {
+            "state": "West Virginia",
+            "seats_2010": 3,
+            "seats_2020": 2,
+            "seat_change": -1,
+            "resident_2010": 1852994,
+            "resident_2020": 1793716,
+            "growth_percent": -3.2,
+            "population_change": -59278
+          }
+        ],
+        "source_urls": [
+          "https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/apportionment-2020-tableA.pdf",
+          "https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/apportionment-2020-tableC1.pdf"
+        ],
+        "source_issues": [],
+        "net_seat_change": 0,
+        "top_three_numeric": [
+          "Texas",
+          "Florida",
+          "California"
+        ],
+        "top_three_percent": [
+          "Utah",
+          "Texas",
+          "Colorado"
+        ],
+        "grew_but_lost_seat": [
+          "California",
+          "New York"
+        ],
+        "combined_population_change": 11019082
+      },
+      "cost_usd_as_listed_2026_11_26": 0.194
+    }
+  }
+}

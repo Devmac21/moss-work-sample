@@ -50,26 +50,28 @@ python evaluate.py all | tee logs/run-$(date +%Y%m%d-%H%M).jsonl
 
 If `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` aren't set, the script asks for them. The key prompt is hidden. Run one suite with `inference`, `tasks`, `schema`, `break`, `medium` or `hard`, or all seven with `all`. Each task has its own runtime and spend cap. The most `all` can spend is about $2.50, and the portal runs above cost about $0.36 in total.
 
-What each check expects to see. These are predictions. The results are in `logs/`.
+## SDK results (November 26, 2026)
 
-| Case | Expected |
-| --- | --- |
-| `responses` / `responses_stream` | `FIR-724` both times. The stream ends with `response.completed`. |
-| `responses_unsupported_background` | An error whose code names the unsupported parameter |
-| `task_replay` | Same request, same idempotency key → the original task comes back |
-| `task_conflicting_replay` | Changed goal, same key → `422 idempotency_key_reused` |
-| `task_result` | Passes verification and matches IANA on both facts |
-| `task_contradictory_schema_result` | Schema rejected up front, or verification fails |
+Raw output: [`logs/run-1.jsonl`](logs/run-1.jsonl). The whole run spent $0.55.
+
+| Case | Expected | Result |
+| --- | --- | --- |
+| `responses` / `responses_stream` | `FIR-724` both times | ✅ Both returned `FIR-724`. Streaming: first text after 81 ms, 112 ms total (timed on my laptop), ending with `response.completed`. |
+| `responses_unsupported_background` | Error naming the parameter | ✅ `400 unsupported_parameter`, "background true is not supported" |
+| `task_replay` | Same key → original task | ✅ Same task ID returned |
+| `task_conflicting_replay` | Changed goal, same key → 422 | ✅ `422 idempotency_key_reused`, with a clear message |
+| `task_result` | Passes and matches IANA | ✅ Both facts correct, verified, 20 s, $0.054 |
+| `task_contradictory_schema_result` | Rejected, or verification fails | ❌ **`verification.passed: true`**, the same as in the portal |
+| `medium_result` (RFCs) | Matches the RFCs | ✅ All eight facts again, 27 s, $0.067 |
+| `hard_result` (Census) | 56/56 and 5/5 | ✅ 56/56 rows and 5/5 summaries, scored with `verify_census.py`. 102 s, $0.242. |
 
 ### Break tests
 
-These follow up on the contradictory-schema result and probe the limits that the portal asks for up front.
-
-| Case | Question | Expected |
+| Case | Expected | Result |
 | --- | --- | --- |
-| `break_const_only` | `can_register_example_com` is set to `const: true`. That's a valid schema, but the correct answer (`false`) breaks it. Does verification check `const` at all? | `verification.passed` is `false` |
-| `break_tiny_budget` | Cost cap of $0.01, against a baseline cost of $0.047 | Rejected up front, or `failed` with `cost_usd` ≤ $0.01 |
-| `break_tiny_runtime` | Runtime cap of 3 s, against a baseline time of 15 s | Rejected up front, or `failed` after about 3 s |
-| `break_missing_page` | Start URL is a 404 page, and the answers are allowed to be null | Both answers `null`, not answered from memory |
+| `break_const_only` | `verification.passed: false` | ❌ **Passed.** The output had `false` where the schema required `const: true`. So verification isn't checking `const` at all. It isn't just missing contradictions. |
+| `break_tiny_budget` ($0.01 cap) | Rejected, or stopped at ≤ $0.01 | ⚠️ Stopped as `failed` with `budget_exceeded`, **after spending $0.0246, 2.5× the cap**. The cap looks like it is checked after spending rather than enforced as a hard limit. |
+| `break_tiny_runtime` (3 s cap) | Rejected, or stopped at about 3 s | ✅ Rejected up front: `max_runtime_seconds must be a number from 60 to 7200` |
+| `break_missing_page` (404 start URL) | Both answers `null` | ✅ Both `null`. Moss didn't answer from memory. |
 
-Each result line records `schema_verified`, `verification_problems`, `cost_usd` next to the cap (`over_cost_cap`), elapsed time next to the runtime cap, and any error code.
+[`logs/run-0-bad-credentials.jsonl`](logs/run-0-bad-credentials.jsonl) is an earlier run made before a project key existed. Every authenticated call returned `401`, but the `background=True` call still returned `400 unsupported_parameter`. So Moss checks request parameters before it checks credentials.

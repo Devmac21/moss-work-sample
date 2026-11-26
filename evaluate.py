@@ -113,6 +113,8 @@ def record_error(case, error, expected_code=None):
         request_id=getattr(error, "request_id", None),
         expected_rejection=code == expected_code if expected_code else None,
     )
+    if getattr(error, "status", None) == 401:
+        raise SystemExit("Moss rejected the project ID or key (401). Check both on the portal's API keys page and run again.")
 
 
 async def check_inference(client, error_type):
